@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import path from 'node:path'
-import { assessScanCoverage } from '@trusten/shared/domain'
+import {
+  assessScanCoverage,
+  UNAVAILABLE_STEP_REASONS,
+} from '@trusten/shared/domain'
 import { discoverWorkflows } from './agent/discovery'
 import { CHOOSE_PRODUCT_OPTIONS } from './browser/product-options'
 import { PuppeteerDriver } from './browser/puppeteer-driver'
@@ -223,11 +226,11 @@ describe.skipIf(!enabled)('journeys continue through common layouts', () => {
     expect(finished(result)).toBe(true)
   }, 120_000)
 
-  test('ends a booking journey at a final button that needs guest details', async () => {
+  test('ends a booking journey at a final button that opens nothing', async () => {
     const result = await engine.deepScan(`${base}/booking/`, CHECKOUT_WORKFLOW)
     const last = (result.workflowSteps ?? []).at(-1)
     expect(last?.status).toBe('unavailable')
-    expect(last?.navReason).toContain('needs details')
+    expect(last?.navReason).toBe(UNAVAILABLE_STEP_REASONS.noResponse)
     expect(statuses(result)).toContain('reached')
     expect(finished(result)).toBe(true)
   }, 120_000)
